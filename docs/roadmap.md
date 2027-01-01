@@ -5,8 +5,8 @@
 | 단계 | 상태 또는 선행 조건 | 산출물과 완료 조건 | 요구사항 |
 |---|---|---|---|
 | M0 설계 | 완료 | 문서 검토, 격리 범위와 첫 표본 결정, 설계 확정 | R01 |
-| [M1-A Python 연구 환경](https://github.com/seungwooj/minerva-research/issues/3) | 로컬 검증 완료, 독립 리뷰 대기 | 독립 Python 환경과 의존성 기록. 합성 1분봉을 Parquet에 저장하고 DuckDB로 다시 읽어 값과 시간대 일치 확인 | R01, R07 |
-| [M1-B 에이전트 운영 환경](https://github.com/seungwooj/minerva-research/issues/5) | M1-A 리뷰 대상 준비 후 | 메인 위임 규칙과 서브 역할 4개 등록, 스킬 10개 단계별 적용, 인계·기억 복구 시험, M1-A 독립 코드 리뷰 | R01, R07 |
+| [M1-A Python 연구 환경](https://github.com/seungwooj/minerva-research/issues/3) | 독립 리뷰 완료 | 독립 Python 환경과 의존성 기록. 합성 1분봉을 Parquet에 저장하고 DuckDB로 다시 읽어 값과 시간대 일치 확인 | R01, R07 |
+| [M1-B 에이전트 운영 환경](https://github.com/seungwooj/minerva-research/issues/5) | 협업 시험 완료 | 메인 위임 규칙과 서브 역할 4개 등록, 스킬 10개 단계별 적용, 인계·기억 복구 시험, M1-A 독립 코드 리뷰 | R01, R07 |
 | M2 수집 | M1-A와 M1-B 완료, 공급 조건 확인 | 과거 피드 접근 결과와 표본 품질표. 페이지 누락, 호출 제한, 중단·재개, 중복 수집 시험 통과 | R02, R03 |
 | M3 모의 체결 | M2 통과 | 수기로 계산한 소형 사례와 거래 원장·순손익 대조. 미래 참조, 조기 폐장, 갭, 동시 손절·익절 시험 통과 | R04, R05 |
 | M4 연구 | M3 통과, 평가 기준 사전 등록 | 연구 표본 확장, 순차 검증, 봉인 평가, 전체 실험 대장과 재현 보고서. 후보가 없어도 판정 근거 보존 | R06, R07 |

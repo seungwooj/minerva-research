@@ -1,20 +1,20 @@
 # 연구 에이전트 운영 설계
 
-**확정한 조직은 메인 1개와 서브 에이전트 4개다.** 아래 운영 절차는 M0 설계안이다. 역할을 등록하거나 자동화를 시작하지 않았다.
+**확정한 조직은 메인 1개와 서브 에이전트 4개다.** M1-B에서 역할 정의와 업무 절차를 등록했다. 상시 자동화는 실행하지 않는다.
 
 사용자는 메인에 목표와 제약을 전달한다. 메인은 업무별로 담당자를 호출하고 인계 결과를 검사한다. 네 역할은 필요한 시점에 참여하며 동시에 상시 실행할 필요가 없다. 하위 역할끼리 직접 업무를 배정하지 않는다.
 
 | 지침 | 독점적인 책임 | 다음 담당자에게 넘기는 근거 |
 |---|---|---|
-| [Orchestrator](roles/orchestrator.md) | 업무 배정과 공식 기록 | 범위, 동결된 사양, 최종 보고 |
-| [Data Engineer](roles/data.md) | 데이터 버전 발행 | 범위 명세와 품질표 |
-| [Quant Researcher](roles/researcher.md) | 전략 정의 | 반증 가능한 가설과 탐색 계획 |
-| [Backtest Engineer](roles/backtester.md) | 탐색·순차 검증 계산 | 거래 원장, 대사 결과, 재현 조건 |
-| [Statistical Validator](roles/validator.md) | 평가 계획 검토와 최종 통계 판정 | 검토 의견, 판정표와 한계 |
+| [Orchestrator](../agents/orchestrator.md) | 업무 배정과 공식 기록 | 범위, 동결된 사양, 최종 보고 |
+| [Data Engineer](../agents/data-engineer.md) | 데이터 버전 발행 | 범위 명세와 품질표 |
+| [Quant Researcher](../agents/quant-researcher.md) | 전략 정의 | 반증 가능한 가설과 탐색 계획 |
+| [Backtest Engineer](../agents/backtest-engineer.md) | 탐색·순차 검증 계산 | 거래 원장, 대사 결과, 재현 조건 |
+| [Statistical Validator](../agents/statistical-validator.md) | 평가 계획 검토와 최종 통계 판정 | 검토 의견, 판정표와 한계 |
 
 ## 문서와 실행 환경의 경계
 
-- [AGENTS.md](../AGENTS.md)는 모든 역할의 공통 제약을 담는다. 개별 지침에는 판단 범위와 중단 조건을 둔다. 구현 시 메인 세션이 총괄을 맡고 서브 역할 네 개만 프로젝트 전용 에이전트 정의로 옮긴다.
+- [AGENTS.md](../AGENTS.md)는 모든 역할의 공통 제약을 담는다. 개별 지침에는 판단 범위와 중단 조건을 둔다. 메인 세션이 총괄을 맡고 [.codex/agents](../.codex/agents)에 공통 역할을 연결하는 설정 네 개를 둔다.
 - [스킬 명세](skills.md)는 반복 작업의 입출력과 검사 절차를 정의한다. 이후 역할별 지침이 필요한 스킬을 참조한다. 계산은 버전을 고정한 Python 모듈에서 수행하고 DuckDB와 Parquet은 [데이터 설계](architecture.md)를 따른다.
 - [협업 절차](workflow.md)는 실행 순서와 반려 경로를 정한다. [기억 관리](memory.md)는 다음 세션에서 같은 지점부터 재개할 근거를 정한다.
 - 역할 구분은 보안 경계가 아니다. 부모 권한을 상속하는 환경에서는 탐색 공간에 봉인 자료를 두지 않는다. 별도 평가 환경과 접근 이력을 확보할 수 없으면 탐색 결과로만 보고한다. 기존 실거래 시스템과 연결하지 않는다.
@@ -28,3 +28,10 @@
 | 원장 대사 실패 | 모의 체결 담당에게 반려한다. 봉인을 유지한다 |
 | 평가 도중 세션 종료 | 접근 기록부터 대조한다. 노출 여부가 불명확하면 재개방을 금지하고 보류한다 |
 | 모든 후보가 탈락 | 검증 의견을 유지하고 실패 근거와 적용 범위를 보고한다 |
+
+## 공통 원본과 도구별 연결
+
+- [agents](../agents)는 담당 역할과 산출물, [instructions](../instructions)는 업무 규칙과 중단 조건, [skills](../skills)는 수행 절차의 원본이다. 예를 들어 [데이터 담당](../agents/data-engineer.md)은 [데이터 관리 지침](../instructions/data-management.md)을 읽고 [분봉 검사](../skills/audit-bars/SKILL.md)를 수행한다.
+- Codex의 프로젝트 전용 TOML은 이름과 설명, 공통 역할 경로만 유지한다. 스킬은 최상위 `skills/`에만 작성하고 사용하는 역할의 Markdown 파일에 상대 경로로 연결한다.
+- 예를 들어 분봉 검사는 `agents/data-engineer.md`에서 공통 규칙과 업무 지침을 확인한 뒤 `skills/audit-bars/SKILL.md`를 직접 읽는다. 프로젝트 스킬 자동 탐색과 달러 기호를 이용한 단축 호출은 사용하지 않는다.
+- Claude Code 설정이나 별도 공유 메모리를 만들지 않았다. 프로젝트 현황과 인계 기록은 기존 문서에서 유지한다.

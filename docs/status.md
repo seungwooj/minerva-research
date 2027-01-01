@@ -1,6 +1,8 @@
 # 프로젝트 현황
 
-**M1-A 로컬 검증 완료 · M1-B 착수 대기** — [Python 환경 #3](https://github.com/seungwooj/minerva-research/issues/3)의 [PR #4](https://github.com/seungwooj/minerva-research/pull/4)는 [에이전트 운영 환경 #5](https://github.com/seungwooj/minerva-research/issues/5)에서 독립 리뷰한 뒤 병합을 검토한다. 두 단계 모두 완료한 후 M2로 진행한다.
+[이슈 #5 작업 인계](handoffs/5.md)에서 마지막 수락 단계와 다음 담당자를 확인한다.
+
+[M1-A #3](https://github.com/seungwooj/minerva-research/issues/3)의 독립 검토와 [M1-B #5](https://github.com/seungwooj/minerva-research/issues/5)의 협업 시험을 마쳤다. M2 수집은 시작 전이다.
 
 ## 결정 기록
 
@@ -11,7 +13,8 @@
 | D03 | 확정 | 과거 SIP를 우선 사용한다. 접근할 수 없으면 IEX로 별도 연구하며 두 피드를 혼합하지 않는다 |
 | D04 | 확정 | 첫 수집 시험은 AAPL과 MSFT의 2024년 3월 4~15일 및 11월 25~29일로 한다. 서머타임 전환과 휴장·단축 거래일 처리를 점검한다. 이 표본은 성과 판정에서 제외한다 |
 | D05 | 확정 | 첫 연구는 정규장 매수·당일 청산으로 제한해 익일 위험과 공매도 가정을 줄인다 |
-| D06 | 확정 | 메인 Orchestrator 1개와 Data Engineer, Quant Researcher, Backtest Engineer, Statistical Validator 4개 역할을 둔다. 실행 설정은 아직 적용하지 않았다.|
+| D06 | 확정 | 메인 Orchestrator 1개와 Data Engineer, Quant Researcher, Backtest Engineer, Statistical Validator 4개 역할을 둔다. M1-B에서 프로젝트 역할을 등록했다. |
+| D07 | 확정 | 각 역할이 최상위 skills/의 SKILL.md를 직접 읽는다. 프로젝트 스킬 자동 탐색용 링크는 두지 않는다. |
 
 ## 작업 목록
 
@@ -19,7 +22,7 @@
 |---|---|---|---|
 | 01 | 완료 | 사용자 | D03~D05와 M0 설계 확정. 구현 착수는 별도 지시 후 진행 |
 | 02 | 완료 | 개발 담당 | Python 3.14.11과 DuckDB 2.0.1로 두 가상환경에서 합성 봉 8개 대조 및 테스트 2개 통과. [재현 방법](../README.md) |
-| 03 | 대기 | 개발 담당 | 계정별 피드 권한, 이용 조건, 달력 출처와 품질 보고서 |
+| 03 | 대기 | 개발 담당 | 계정별 피드 권한, 이용 조건, 달력 출처와 품질 보고서. 거래량 타입 변경 거부와 생성기에서 독립된 대표 행 회귀 검사 포함 |
 | 04 | 대기 | 연구 담당 | 당시 종목군 구성 근거, 첫 가설, 비용·위험 한도, 필요 표본과 봉인 구간을 포함한 실험 등록본 |
 | 05 | 대기 | 연구 담당 | 미국 검증 결과 검토 후 한국 데이터 공급원과 시장 규칙 비교 |
 
@@ -36,6 +39,8 @@
 - **체결 불확실성** — 비용과 지연을 높였을 때 사라지는 효과는 사전 스트레스 기준에 따라 판정한다.
 
 ## 변경 이력
+
+- PR #6 구조 변경 — 역할·업무 규칙·스킬을 공통 원본으로 분리했다. [도구별 연결 방법](agents.md)을 참고한다.
 
 - v0.1 — 요구사항, 아키텍처, 검증 계획, 실험 양식, 로드맵, 작업 지침 초안 작성. 이후 결정마다 날짜, 근거, 영향 문서와 대체된 결정 ID를 남긴다.
 
