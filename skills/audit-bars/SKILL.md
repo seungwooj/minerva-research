@@ -1,11 +1,11 @@
 ---
 name: audit-bars
-description: 합성 1분봉의 저장 품질이나 M1-A 데이터 코드를 검토한다.
+description: 합성·실제 1분봉의 저장 품질과 데이터 코드를 검토한다.
 ---
 
 # D2 · audit-bars
 
-M1-B에서 로컬 검토에 사용한다. 프로젝트 루트의 AGENTS.md를 따른다.
+M2에서는 docs/m2.md에 따라 합성 표본부터 검사한다. 실제 피드 검증은 키 설정 통지 후 진행한다. 프로젝트 루트의 AGENTS.md를 따른다.
 
 1. [데이터 계약](../../docs/architecture.md)에 따라 키·가격·거래일을 검사한다. 동일 중복을 분리하고 상충 행을 격리한다
 2. M1에서는 check_environment.py와 tests/test_environment.py를 기준 커밋에서 확인한다. 종목별 봉 수와 UTC 개장 시각을 독립 계산하고 가격, 거래량, 결측 또는 중복 변형이 검출되는지 확인한다. 실자료 품질로 일반화하지 않는다.
