@@ -2,7 +2,7 @@
 
 미국과 한국 주식의 가격·거래량 패턴에서 단기매매 가설을 만들고, 과거 데이터에서 비용과 반복 검정의 영향을 반영해 재현 가능한 후보를 선별한다.
 
-**M0 설계를 확정하고 M1 착수를 기다리고 있다.** 구현, 데이터 수집, 백테스트를 시작하지 않았다. 검증된 전략도 아직 없다. 첫 연구 대상은 Alpaca 무료 플랜으로 확보할 미국 주식 1분봉이다. 한국 시장은 별도 데이터 공급원과 시장 규칙을 검토한 뒤 확장한다.
+**M1 연구 환경을 구축했다.** 합성 1분봉으로 저장과 조회를 검증했다. 실제 시세 수집과 전략 검증은 아직 시작하지 않았다.
 
 | 문서 | 확인할 내용 |
 |---|---|
@@ -19,3 +19,17 @@
 | [프로젝트 현황](docs/status.md) | 다음 결정, 작업 목록, 위험과 변경 이력 |
 
 실거래 시스템과 연결하지 않는다. 모든 연구 결과는 해당 데이터와 가정에서 얻은 과거 관측치로 해석한다.
+
+## M1 환경 재현
+
+macOS arm64에서 Python 3.14.4와 DuckDB 2.0.1로 확인했다. 시스템 시간대 데이터에 America/New_York이 필요하다. 프로젝트 루트에서 실행한다.
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: -r requirements.txt
+.venv/bin/python -m pip check
+.venv/bin/python check_environment.py
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+설치 후 검증에는 네트워크나 인증 정보가 필요 없다. AAPL과 MSFT 이름을 붙인 합성 봉을 임시 Parquet에 쓰고 새 DuckDB 연결로 읽는다. 정상 출력은 `OK: 8 synthetic 1-minute bars (UTC, OHLCV)`이며 종료 시 임시 파일을 정리한다. 테스트는 2024년 3월 8일과 11일 뉴욕 오전 9시 30분이 각각 UTC 14시 30분과 13시 30분으로 저장되는지, 거래량 변경과 시간대 손실을 거부하는지 확인한다.
