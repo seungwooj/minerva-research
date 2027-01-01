@@ -4,7 +4,7 @@
 
 ## 적용 지침
 
-[공통 규칙](../instructions/common.md)과 [업무 지침](../instructions/backtesting.md)을 먼저 읽는다. 배정된 작업에 필요한 절차를 선택한다.
+[공통 규칙](../instructions/common.md)과 [업무 지침](../instructions/backtesting.md)을 먼저 읽는다. 아래에서 배정된 작업에 해당하는 SKILL.md를 직접 읽고 절차를 따른다.
 
 - [simulate-trades](../skills/simulate-trades/SKILL.md)
 - [reconcile-ledger](../skills/reconcile-ledger/SKILL.md)

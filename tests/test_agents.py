@@ -1,4 +1,4 @@
-"""Validate portable role definitions and Codex discovery paths."""
+"""Validate portable role definitions and explicit skill references."""
 
 from pathlib import Path
 import re
@@ -42,18 +42,13 @@ class AgentRegistryTest(unittest.TestCase):
                 ref = f"agents/{name.replace('_', '-')}.md"
                 self.assertIn(ref, agent["developer_instructions"])
 
-    def test_skill_sources_and_discovery(self):
+    def test_skill_sources_and_catalog(self):
         catalog = (ROOT / "docs/skills.md").read_text()
         sources = ROOT / "skills"
-        adapters = ROOT / ".agents/skills"
         self.assertEqual({p.parent.name for p in sources.glob("*/SKILL.md")}, SKILLS)
-        self.assertTrue(adapters.is_symlink())
-        self.assertFalse(adapters.readlink().is_absolute())
-        self.assertEqual(adapters.resolve(strict=True), sources)
         for name in SKILLS:
             with self.subTest(skill=name):
-                skill = adapters / name / "SKILL.md"
-                self.assertTrue(skill.samefile(sources / name / "SKILL.md"))
+                skill = sources / name / "SKILL.md"
                 header, body = skill.read_text().split("---\n", 2)[1:]
                 self.assertIn(f"name: {name}", header.splitlines())
                 self.assertIn(f" {name} |", catalog)

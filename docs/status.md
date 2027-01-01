@@ -13,7 +13,8 @@
 | D03 | 확정 | 과거 SIP를 우선 사용한다. 접근할 수 없으면 IEX로 별도 연구하며 두 피드를 혼합하지 않는다 |
 | D04 | 확정 | 첫 수집 시험은 AAPL과 MSFT의 2024년 3월 4~15일 및 11월 25~29일로 한다. 서머타임 전환과 휴장·단축 거래일 처리를 점검한다. 이 표본은 성과 판정에서 제외한다 |
 | D05 | 확정 | 첫 연구는 정규장 매수·당일 청산으로 제한해 익일 위험과 공매도 가정을 줄인다 |
-| D06 | 확정 | 메인 Orchestrator 1개와 Data Engineer, Quant Researcher, Backtest Engineer, Statistical Validator 4개 역할을 둔다. M1-B에서 프로젝트 역할과 스킬을 등록했다.|
+| D06 | 확정 | 메인 Orchestrator 1개와 Data Engineer, Quant Researcher, Backtest Engineer, Statistical Validator 4개 역할을 둔다. M1-B에서 프로젝트 역할을 등록했다. |
+| D07 | 확정 | 각 역할이 최상위 skills/의 SKILL.md를 직접 읽는다. 프로젝트 스킬 자동 탐색용 링크는 두지 않는다. |
 
 ## 작업 목록
 
