@@ -26,6 +26,6 @@
 | [Backtest Engineer](agents/backtest-engineer.md) | 모의 체결, 원장 대사, 재현성 |
 | [Statistical Validator](agents/statistical-validator.md) | 사전 검토, 봉인 평가, 독립 판정 |
 
-모든 역할은 [공통 업무 규칙](instructions/common.md)과 역할 정의에 연결된 업무 지침을 읽는다. 연구 및 독립 검토 요청은 메인이 필요한 전문 서브 에이전트에게 명시적으로 위임한다. 서브 에이전트는 재위임하지 않는다. 단순 질의와 문서 정리는 메인이 직접 처리한다.
+모든 역할은 [공통 업무 규칙](instructions/common.md)과 역할 정의에 연결된 업무 지침을 읽는다. 스킬이 필요한 작업은 해당 역할 정의의 링크를 따라 최상위 `skills/<이름>/SKILL.md`를 직접 읽고 시작한다. 경로를 찾을 수 없으면 해당 작업을 보류하고 누락된 경로를 보고한다. 연구 및 독립 검토 요청은 메인이 필요한 전문 서브 에이전트에게 명시적으로 위임한다. 서브 에이전트는 재위임하지 않는다. 단순 질의와 문서 정리는 메인이 직접 처리한다.
 
 브랜치, 커밋, PR 작업은 [Git 작업 규칙](instructions/git-workflow.md)을 따른다.

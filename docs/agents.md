@@ -32,6 +32,6 @@
 ## 공통 원본과 도구별 연결
 
 - [agents](../agents)는 담당 역할과 산출물, [instructions](../instructions)는 업무 규칙과 중단 조건, [skills](../skills)는 수행 절차의 원본이다. 예를 들어 [데이터 담당](../agents/data-engineer.md)은 [데이터 관리 지침](../instructions/data-management.md)을 읽고 [분봉 검사](../skills/audit-bars/SKILL.md)를 수행한다.
-- Codex의 프로젝트 전용 TOML은 이름과 설명, 공통 역할 경로만 유지한다. Codex의 자동 탐색 경로 `.agents/skills`는 `../skills`를 가리키는 상대 심볼릭 링크 하나다. 스킬은 최상위 `skills/`에만 추가하거나 수정한다.
-- 심볼릭 링크가 보존되는 체크아웃이 필요하다. 자동 탐색에 실패하면 역할 정의의 원본 경로를 직접 읽고 등록 테스트로 링크를 점검한다. 다른 실행 도구를 도입할 때는 해당 도구의 등록 경로만 추가하고 자동 호출을 별도로 검증한다.
+- Codex의 프로젝트 전용 TOML은 이름과 설명, 공통 역할 경로만 유지한다. 스킬은 최상위 `skills/`에만 작성하고 사용하는 역할의 Markdown 파일에 상대 경로로 연결한다.
+- 예를 들어 분봉 검사는 `agents/data-engineer.md`에서 공통 규칙과 업무 지침을 확인한 뒤 `skills/audit-bars/SKILL.md`를 직접 읽는다. 프로젝트 스킬 자동 탐색과 달러 기호를 이용한 단축 호출은 사용하지 않는다.
 - Claude Code 설정이나 별도 공유 메모리를 만들지 않았다. 프로젝트 현황과 인계 기록은 기존 문서에서 유지한다.
