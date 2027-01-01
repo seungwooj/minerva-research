@@ -1,4 +1,4 @@
-# 연구 환경 설계안
+# 연구 환경 설계
 
 단일 로컬 환경에서 Python이 수집·검사·실험을 조율하고 Parquet에 데이터를 보존한다. DuckDB는 Parquet을 직접 조회하고 실행 이력과 데이터 버전을 관리한다. 초기에는 별도 서버를 두지 않는다.
 
@@ -6,7 +6,7 @@
 
 Alpaca [요금제 문서](https://docs.alpaca.markets/docs/about-market-data-api)는 Basic의 미국 주식 과거 자료를 2016년부터, 과거 API 한도를 분당 200회로 안내한다. 개별 종목의 전 기간 가용성은 별도 확인한다. [시장 데이터 FAQ](https://docs.alpaca.markets/docs/market-data-faq)에 따르면 실시간 무료 범위는 단일 거래소 IEX이며 통합 시세 SIP의 최근 15분 조회에는 구독 제한이 있다.
 
-첫 수집에서는 [Historical bars](https://docs.alpaca.markets/reference/stockbars)의 읽기 전용 경로 GET https://data.alpaca.markets/v2/stocks/bars 만 고려한다. 종료된 과거 거래일에 대해 1Min과 feed를 명시한다. 무료 계정에서 과거 SIP가 허용되면 우선 사용한다. 거절되면 원인을 기록하고 IEX 별도 표본으로 범위를 재결정한다. 두 피드를 이어 붙이지 않는다. 구현 시 요금제와 데이터 보관·이용 조건을 다시 확인한다.
+첫 수집에서는 [Historical bars](https://docs.alpaca.markets/reference/stockbars)의 읽기 전용 경로 GET https://data.alpaca.markets/v2/stocks/bars 만 고려한다. 종료된 과거 거래일에 대해 1Min과 feed를 명시한다. 무료 계정에서 과거 SIP가 허용되면 우선 사용한다. 접근이 불가능하면 원인을 기록하고 IEX 연구를 별도 데이터 버전과 실험 ID로 분리한다. 두 피드를 이어 붙이지 않는다. 구현 시 요금제와 데이터 보관·이용 조건을 다시 확인한다.
 
 ## 처리 흐름
 
