@@ -1,4 +1,0 @@
-interface:
-  display_name: "Reconcile Ledger"
-  short_description: "M3 이후 모의 거래 원장과 일별 자산의 차이를 조사한다."
-  default_prompt: "Use $reconcile-ledger for this minerva-research task. 검사 근거와 한계를 한국어로 보고하세요."

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Review Protocol"
-  short_description: "실험 전 검증 계획이나 M1-A 환경 테스트의 재현성을 독립 검토한다."
-  default_prompt: "Use $review-protocol for this minerva-research task. 검사 근거와 한계를 한국어로 보고하세요."

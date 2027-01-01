@@ -7,6 +7,7 @@ M1-A Python 환경과 M1-B 에이전트 협업 절차를 로컬에서 검증했�
 | 문서 | 확인할 내용 |
 |---|---|
 | [AGENTS.md](AGENTS.md) | 작업 범위와 금지 사항 |
+| [역할](agents) · [업무 지침](instructions) · [스킬](skills) | 도구에 종속되지 않는 공통 원본 |
 | [요구사항](docs/requirements.md) | 목표와 인수 기준 |
 | [아키텍처](docs/architecture.md) | 데이터 흐름, 저장 규칙, 장애 처리 |
 | [에이전트 운영 설계](docs/agents.md) | 역할별 지침, 스킬, 위임과 결과 검토 |
