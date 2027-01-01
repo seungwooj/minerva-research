@@ -1,0 +1,4 @@
+interface:
+  display_name: "Validate Study"
+  short_description: "M4의 사전 등록된 최종 평가를 점검한다."
+  default_prompt: "Use $validate-study for this minerva-research task. 검사 근거와 한계를 한국어로 보고하세요."
