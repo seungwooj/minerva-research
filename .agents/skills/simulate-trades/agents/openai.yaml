@@ -1,4 +1,0 @@
-interface:
-  display_name: "Simulate Trades"
-  short_description: "M3 이후 모의 체결 실행을 검토한다."
-  default_prompt: "Use $simulate-trades for this minerva-research task. 검사 근거와 한계를 한국어로 보고하세요."

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Collect Bars"
-  short_description: "M2 이후 승인된 과거 시세 수집 계획과 페이지 진행을 점검한다."
-  default_prompt: "Use $collect-bars for this minerva-research task. 검사 근거와 한계를 한국어로 보고하세요."

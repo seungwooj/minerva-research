@@ -1,4 +1,0 @@
-interface:
-  display_name: "Research Planning"
-  short_description: "연구 요청을 역할별 업무로 배정할 때 사용한다."
-  default_prompt: "Use $research-planning for this minerva-research task. 검사 근거와 한계를 한국어로 보고하세요."
