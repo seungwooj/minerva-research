@@ -1,6 +1,6 @@
 # 프로젝트 현황
 
-**M1 구현 및 로컬 검증 완료** — [이슈 #3](https://github.com/seungwooj/minerva-research/issues/3)에서 검토한다. M2 시세 수집은 시작 전이다.
+**M1-A 로컬 검증 완료 · M1-B 착수 대기** — [Python 환경 #3](https://github.com/seungwooj/minerva-research/issues/3)의 [PR #4](https://github.com/seungwooj/minerva-research/pull/4)는 [에이전트 운영 환경 #5](https://github.com/seungwooj/minerva-research/issues/5)에서 독립 리뷰한 뒤 병합을 검토한다. 두 단계 모두 완료한 후 M2로 진행한다.
 
 ## 결정 기록
 
