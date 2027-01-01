@@ -22,11 +22,11 @@
 
 ## M1-A 환경 재현
 
-macOS arm64에서 Python 3.14.11과 DuckDB 2.0.1로 확인했다. 시스템 시간대 데이터에 America/New_York이 필요하다. 프로젝트 루트에서 실행한다.
+[pyproject.toml](pyproject.toml)에 Python 호환 범위와 의존성을 정의한다. Python 3.14.11 이상의 3.14 계열을 먼저 설치한다. pip는 설치 시 버전 호환성을 검사한다. 시스템 시간대 데이터에 America/New_York이 필요하다. 프로젝트 루트에서 실행한다.
 
 ```sh
 python3.14 -m venv .venv
-.venv/bin/python -m pip install --only-binary=:all: -r requirements.txt
+.venv/bin/python -m pip install --only-binary=:all: .
 .venv/bin/python -m pip check
 .venv/bin/python check_environment.py
 .venv/bin/python -m unittest discover -s tests -v
