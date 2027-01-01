@@ -22,7 +22,7 @@
 
 ## M1-A 환경 재현
 
-macOS arm64에서 Python 3.14.4와 DuckDB 2.0.1로 확인했다. 시스템 시간대 데이터에 America/New_York이 필요하다. 프로젝트 루트에서 실행한다.
+macOS arm64에서 Python 3.14.11과 DuckDB 2.0.1로 확인했다. 시스템 시간대 데이터에 America/New_York이 필요하다. 프로젝트 루트에서 실행한다.
 
 ```sh
 python3.14 -m venv .venv
