@@ -47,14 +47,14 @@ class AgentRegistryTest(unittest.TestCase):
         sources = ROOT / "skills"
         adapters = ROOT / ".agents/skills"
         self.assertEqual({p.parent.name for p in sources.glob("*/SKILL.md")}, SKILLS)
-        self.assertEqual({p.name for p in adapters.iterdir() if not p.name.startswith(".")}, SKILLS)
+        self.assertTrue(adapters.is_symlink())
+        self.assertFalse(adapters.readlink().is_absolute())
+        self.assertEqual(adapters.resolve(strict=True), sources)
         for name in SKILLS:
             with self.subTest(skill=name):
-                link = adapters / name
-                self.assertTrue(link.is_symlink())
-                self.assertFalse(link.readlink().is_absolute())
-                self.assertEqual(link.resolve(strict=True), sources / name)
-                header, body = (link / "SKILL.md").read_text().split("---\n", 2)[1:]
+                skill = adapters / name / "SKILL.md"
+                self.assertTrue(skill.samefile(sources / name / "SKILL.md"))
+                header, body = skill.read_text().split("---\n", 2)[1:]
                 self.assertIn(f"name: {name}", header.splitlines())
                 self.assertIn(f" {name} |", catalog)
                 self.assertTrue(body.strip())
