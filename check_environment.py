@@ -42,6 +42,8 @@ def verify_sample(path: Path):
             SELECT symbol, start_utc, open, high, low, close, volume
             FROM read_parquet(?) ORDER BY symbol, start_utc
         """, [str(path)]).fetchall()
+        if str(db.description[-1][1]) != "BIGINT":
+            raise ValueError("Parquet volume type differs from BIGINT")
     if rows != sample_bars() or any(row[1].utcoffset().total_seconds() for row in rows):
         raise ValueError("Parquet sample differs from expected UTC bars")
     return len(rows)
