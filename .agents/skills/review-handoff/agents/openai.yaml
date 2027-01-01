@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Handoff"
+  short_description: "인계 수락과 반려 또는 세션 재개를 판단할 때 사용한다."
+  default_prompt: "Use $review-handoff for this minerva-research task. 검사 근거와 한계를 한국어로 보고하세요."

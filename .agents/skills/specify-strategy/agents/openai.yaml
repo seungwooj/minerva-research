@@ -1,0 +1,4 @@
+interface:
+  display_name: "Specify Strategy"
+  short_description: "연구 가설을 고정된 전략 사양으로 구체화한다."
+  default_prompt: "Use $specify-strategy for this minerva-research task. 검사 근거와 한계를 한국어로 보고하세요."

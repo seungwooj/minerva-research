@@ -1,0 +1,4 @@
+interface:
+  display_name: "Define Hypothesis"
+  short_description: "차트 관찰을 반증 가능한 가설로 바꿀 때 사용한다."
+  default_prompt: "Use $define-hypothesis for this minerva-research task. 검사 근거와 한계를 한국어로 보고하세요."

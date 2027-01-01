@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit Bars"
+  short_description: "합성 1분봉의 저장 품질이나 M1-A 데이터 코드를 검토한다."
+  default_prompt: "Use $audit-bars for this minerva-research task. 검사 근거와 한계를 한국어로 보고하세요."
