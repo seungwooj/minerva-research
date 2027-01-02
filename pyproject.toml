@@ -11,4 +11,5 @@ dependencies = [
 ]
 
 [tool.setuptools]
+packages = ["minerva_data"]
 py-modules = ["check_environment"]
