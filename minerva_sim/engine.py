@@ -63,45 +63,84 @@ def allocate(requests, capacity):
 
 def simulate(sessions, rules, initial_cash, limit, costs=Costs(), delay=0):
     """Signal after a completed minute, fill at the next scheduled open + delay slots."""
+    account = _Account(initial_cash, [])
+    book = _book("SYN", sessions, rules, account, limit, costs, delay)
+    days = []
+    previous = initial_cash
+    try:
+        request = next(book)
+        while True:
+            qty = min(request.quantity, account.cash // request.unit)
+            summary = book.send(qty)
+            if summary is not None:
+                equity = account.cash + summary["receivable"] + sum(
+                    summary["positions"].values()) * summary["close"]
+                days.append(dict(day=summary["day"], close=summary["close"], cash=account.cash,
+                                 positions=summary["positions"], receivable=summary["receivable"],
+                                 equity=equity, pnl=equity - previous, fees=summary["fees"],
+                                 contributions=summary["contributions"], basis=summary["basis"],
+                                 active=summary["active"],
+                                 net_return=(equity - previous) / previous if previous else None))
+                previous = equity
+            request = next(book)
+    except StopIteration:
+        return account.events, days
+
+
+@dataclass
+class _Account:
+    cash: int
+    events: list
+
+
+@dataclass(frozen=True)
+class _Request:
+    quantity: int
+    unit: int
+
+
+def _book(symbol, sessions, rules, account, limit, costs, delay):
+    """Yield demand before each open, then a closing snapshot or None after fills."""
     rules = sorted(rules, key=lambda r: r.name)
     names = [r.name for r in rules]
     if not names or len(set(names)) != len(names) or not all(isinstance(k, str) and k for k in names):
         raise ValueError("unique strategies required")
     if any(type(v) is not int or v < 0 for v in
-           [initial_cash, limit, delay, *vars(costs).values()]) or not initial_cash:
+           [account.cash, limit, delay, *vars(costs).values()]) or not account.cash:
         raise ValueError("invalid cash, cap, cost or delay")
     for r in rules:
         if any(type(v) is not int or v < 0 for v in
                (r.qty, r.threshold, r.stop, r.target, r.exit_below, r.prior_close_min)) or not r.qty:
             raise ValueError("invalid strategy")
-    cash = previous = initial_cash
+    events = account.events
     positions = dict.fromkeys(names, 0)
     due = {}
     basis, stops, targets, pending = {}, {}, {}, {}
-    events, days = [], []
+    last = None
     slot = -1
     by_name = {r.name: r for r in rules}
 
     def record(k, kind, reason, qty=0, price=0, amount=0, signal=None, unfilled=0):
-        nonlocal cash
-        prior_cash = cash
+        nonlocal fees
+        prior_cash = account.cash
         fee = 0
         if kind in ("buy", "sell"):
             sign = 1 if kind == "buy" else -1
             fee = costs.unit(sign < 0) * qty
             positions[k] += sign * qty
-            cash -= sign * price * qty + fee
-            if cash < 0:
+            account.cash -= sign * price * qty + fee
+            if account.cash < 0:
                 raise ValueError("fees exceed available cash")
         elif kind == "split":
             positions[k] *= qty
         elif kind == "pay":
-            cash += amount
-        flow[k] += cash - prior_cash
+            account.cash += amount
+        fees += fee
+        flow[k] += account.cash - prior_cash
         events.append(dict(day=day, at=now.isoformat(), strategy=k, kind=kind,
-                           symbol="SYN", position=positions[k],
+                           symbol=symbol, position=positions[k],
                            reason=reason, qty=qty, price=price, amount=amount,
-                           fee=fee, cash=cash, signal_at=signal, unfilled=unfilled,
+                           fee=fee, cash=account.cash, signal_at=signal, unfilled=unfilled,
                            eligible_at=now.isoformat() if signal and reason not in (
                                "end_of_sample", "exit_superseded", "split_reset") else None))
 
@@ -115,7 +154,7 @@ def simulate(sessions, rules, initial_cash, limit, costs=Costs(), delay=0):
         now = session.start
         day = now.date().isoformat()
         if (now.tzinfo != timezone.utc or now.second or now.microsecond or not session.bars
-                or (days and day <= days[-1]["day"])
+                or (last and day <= last["day"])
                 or (now + timedelta(minutes=len(session.bars))).date() != now.date()):
             raise ValueError("one ordered UTC session per day required")
         if (type(session.split) is not int or session.split < 1
@@ -125,11 +164,11 @@ def simulate(sessions, rules, initial_cash, limit, costs=Costs(), delay=0):
                                  != session.pay_day or session.pay_day <= day):
             raise ValueError("payment must follow entitlement")
         active = {r.name: not r.prior_close_min or bool(
-            days and days[-1]["close"] >= r.prior_close_min * session.split
+            last and last["close"] >= r.prior_close_min * session.split
         ) for r in rules}
-        start_index = len(events)
+        fees = 0
         flow = dict.fromkeys(names, 0)
-        before = {k: positions[k] * (days[-1]["close"] if days else 0) for k in names}
+        before = {k: positions[k] * (last["close"] if last else 0) for k in names}
         for k in names:
             for date, owner in list(due):
                 if owner == k and date <= day:
@@ -163,6 +202,10 @@ def simulate(sessions, rules, initial_cash, limit, costs=Costs(), delay=0):
                     raise ValueError(f"unpriced position at {now.isoformat()}")
                 for k, (_, signal) in ready.items():
                     record(k, "reject", "missing_bar", signal=signal, unfilled=by_name[k].qty)
+                if final:
+                    raise ValueError("missing valuation close")
+                yield _Request(0, 1)
+                yield None
                 continue
             # Reserve against opening cash and exposure before any same-slot sale.
             requests = {}
@@ -175,8 +218,8 @@ def simulate(sessions, rules, initial_cash, limit, costs=Costs(), delay=0):
                         record(k, "reject", "cutoff", signal=ready[k][1], unfilled=r.qty)
                     else:
                         requests[k] = r.qty
-            capacity = min(cash // (bar.opening + costs.unit()),
-                           max(0, limit - sum(positions.values())))
+            quantity = min(sum(requests.values()), max(0, limit - sum(positions.values())))
+            capacity = yield _Request(quantity, bar.opening + costs.unit())
             for k, qty in allocate(requests, capacity).items():
                 r = by_name[k]
                 if qty:
@@ -207,22 +250,17 @@ def simulate(sessions, rules, initial_cash, limit, costs=Costs(), delay=0):
                         or (positions[k] and bar.close < r.exit_below)):
                     pending[k] = (slot + 1 + delay, (now + timedelta(minutes=1)).isoformat())
 
-        close = session.bars[-1].close if session.bars[-1] else None
-        if close is None:
-            raise ValueError("missing valuation close")
-        receivable = sum(due.values())
-        equity = cash + receivable + sum(positions.values()) * close
-        days.append(dict(day=day, close=close, cash=cash, positions=positions.copy(),
-                         receivable=receivable, equity=equity, pnl=equity - previous,
-                         fees=sum(e["fee"] for e in events[start_index:]),
-                         contributions={k: flow[k] + positions[k] * close - before[k] for k in names},
-                         basis=basis.copy(), active=active,
-                         net_return=(equity - previous) / previous if previous else None))
-        previous = equity
-    if not days:
+            if not final:
+                yield None
+
+        close = session.bars[-1].close
+        last = dict(day=day, close=close, positions=positions.copy(),
+                    receivable=sum(due.values()), fees=fees, basis=basis.copy(), active=active,
+                    contributions={k: flow[k] + positions[k] * close - before[k] for k in names})
+        yield last
+    if not last:
         raise ValueError("empty calendar")
     now += timedelta(minutes=1)
     for k, (_, signal) in pending.items():
         record(k, "reject", "end_of_sample", signal=signal,
                unfilled=positions[k] or by_name[k].qty)
-    return events, days
