@@ -1,5 +1,7 @@
 # minerva-research
 
+**[M4-C 전략 가설 초안](docs/m4c.md)** — `.venv/bin/python check_protocol.py`로 다섯 가설과 비교 계획을 검사한다. 실제 연구 표본과 정식 등록은 대기 중이다.
+
 **[M4-B 기술적 지표](docs/m4b.md)** — `.venv/bin/python -m minerva_data.indicators`로 합성 분봉 지표와 가용 시각을 확인한다.
 
 **[M4-A 다종목 백테스트](docs/m4a.md)** — `.venv/bin/python -m minerva_sim.research`로 합성 2종목의 공동 원장을 재현한다. [M4-A~G 로드맵](docs/roadmap.md)
