@@ -42,6 +42,23 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs"):
             run(self.root, "v1", "synthetic", None)
 
+    def test_d04_exclusion_includes_legacy_pass_and_held_samples(self):
+        with duckdb.connect(str(self.root / "catalog.duckdb")) as db:
+            db.execute("CREATE TABLE samples (feed VARCHAR, version VARCHAR, status VARCHAR, "
+                       "report JSON, PRIMARY KEY(feed, version))")
+            db.execute("INSERT INTO samples VALUES ('sip', 'old', 'pass', '{}'), "
+                       "('iex', 'old', 'hold', '{}')")
+        run(self.root, "v1", "synthetic", fixture)
+        with duckdb.connect(str(self.root / "catalog.duckdb"), read_only=True) as db:
+            self.assertEqual(db.execute(
+                "SELECT feed, quality_status FROM d04_usage_v1 WHERE "
+                "purpose='quality_only' AND NOT strategy_eligible AND first_received_at "
+                "IS NULL AND last_corrected_at IS NULL ORDER BY feed"
+            ).fetchall(), [("iex", "hold"), ("sip", "pass"), ("synthetic", "pass")])
+            self.assertEqual(db.execute(
+                "SELECT report FROM samples WHERE version='old'"
+            ).fetchall(), [('{}',), ('{}',)])
+
     def test_interruption_before_publication(self):
         def interrupted(kind, params):
             if kind == "actions":

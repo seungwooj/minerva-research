@@ -82,6 +82,16 @@ def run(root: Path, version: str, feed: str, fetch):
                 PRIMARY KEY(feed, version)
             )
         """)
+        # D04 is permanently excluded from strategy evaluation under decision D04.
+        # Keep the original quality reports immutable, including older versions.
+        db.execute("""
+            CREATE OR REPLACE VIEW d04_usage_v1 AS
+            SELECT feed, version, status AS quality_status,
+                   'quality_only' AS purpose, false AS strategy_eligible,
+                   NULL::TIMESTAMPTZ AS first_received_at,
+                   NULL::TIMESTAMPTZ AS last_corrected_at
+            FROM samples
+        """)
         prior = db.execute("SELECT report FROM samples WHERE feed=? AND version=?",
                            [feed, version]).fetchall()
         if prior:
