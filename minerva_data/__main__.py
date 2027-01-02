@@ -25,6 +25,7 @@ def main():
         q = window["quality"]
         print(f"{feed} {name}: {q['observed']}/{q['expected']} minutes, "
               f"{q['gaps']} missing, {q['quarantined']} quarantined")
+    print("D04 quality only, excluded from strategy evaluation.")
     print(report["status"], root / feed / args.version / "report.json")
     return 0 if report["status"] == "pass" else 2
 
