@@ -1,5 +1,7 @@
 # minerva-research
 
+**[M4-B 기술적 지표](docs/m4b.md)** — `.venv/bin/python -m minerva_data.indicators`로 합성 분봉 지표와 가용 시각을 확인한다.
+
 **[M4-A 다종목 백테스트](docs/m4a.md)** — `.venv/bin/python -m minerva_sim.research`로 합성 2종목의 공동 원장을 재현한다. [M4-A~G 로드맵](docs/roadmap.md)
 
 **M3 합성 모의 체결 검증 통과** — `.venv/bin/python -m minerva_sim`으로 [비용별 원장과 대사 결과](docs/m3.md)를 재현한다. [D04](docs/m2.md)는 품질 시험 전용이다.

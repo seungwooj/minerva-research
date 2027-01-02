@@ -98,10 +98,16 @@ def build(root: Path) -> Path:
     return folder
 
 
-def load(root: Path, split: str) -> dict[str, tuple[Session, ...]]:
+def load_rows(root: Path, split: str):
+    """Validated OHLCV tuples in symbol and UTC order, retaining volume."""
+
     if split not in DAYS:
         raise ValueError("only explore and validation synthetic splits are available")
-    rows = _read(root / VERSION, split)
+    return _read(root / VERSION, split)
+
+
+def load(root: Path, split: str) -> dict[str, tuple[Session, ...]]:
+    rows = load_rows(root, split)
     sessions = {symbol: [] for symbol in SYMBOLS}
     for i in range(0, len(rows), MINUTES):
         symbol, start = rows[i][:2]
