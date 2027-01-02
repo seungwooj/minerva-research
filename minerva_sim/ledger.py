@@ -99,6 +99,12 @@ def reconcile(initial_cash, events, days):
             _require(shares[s] >= 0, where, "positions")
             _require(due[s] >= 0, where, "receivable")
             _require(cash >= 0, where, "cash")
+            if "position" in event:
+                _compare(event, "position", shares[s], where)
+            if event.get("signal_at") and kind in ("buy", "sell"):
+                signal = datetime.fromisoformat(event["signal_at"])
+                eligible = datetime.fromisoformat(event["eligible_at"])
+                _require(signal <= eligible <= at, where, "signal timing")
             _compare(event, "cash", cash, where)
             index += 1
 
@@ -111,6 +117,9 @@ def reconcile(initial_cash, events, days):
         for field, value in expected.items():
             _compare(row, field, value, day)
         _compare(row, "pnl", sum(pnl.values()), day)
+        if "net_return" in row:
+            expected_return = (ending - equity) / equity if equity else None
+            _require(row["net_return"] == expected_return, day, "net_return")
         equity, previous_close = ending, close
 
     if index != len(events):

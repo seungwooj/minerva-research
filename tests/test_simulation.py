@@ -88,3 +88,54 @@ class SimulationTests(unittest.TestCase):
             _, d = self.check([day(1, 100, 100, 110)], r,
                               costs=Costs(scale, scale, scale, scale))
             self.assertEqual(d[0]["pnl"], 10 - 7 * scale)
+
+    def test_regime_stops_entries_without_forcing_sales(self):
+        rules = [Rule("s", 8, 100, prior_close_min=100)]
+        sessions = [day(4, 100, 100), day(5, 100, 90), day(6, 120, 121)]
+        events, d = self.check(sessions, rules)
+        self.assertEqual([x["active"]["s"] for x in d], [False, True, False])
+        self.assertEqual(d[-1]["positions"]["s"], 8)
+        self.assertEqual(events[0]["day"], "2024-11-05")
+        self.assertEqual(self.check(sessions[:2] + [day(6, 80, 80)], rules)[1][:2], d[:2])
+
+    def test_last_minute_signal_and_overnight_open(self):
+        events, _ = self.check([day(4, 90, 100), day(5, 115)], [Rule("s", 1, 100)])
+        self.assertEqual(events[0]["signal_at"], "2024-11-04T14:32:00+00:00")
+        self.assertEqual(events[0]["eligible_at"], "2024-11-05T14:30:00+00:00")
+        self.assertEqual(events[0]["price"], 115)
+
+    def test_new_entry_rejected_after_regime_change(self):
+        r = [Rule("s", 1, 85, prior_close_min=100)]
+        e, _ = self.check([day(4, 105), day(5, 90), day(6, 120)], r)
+        self.assertEqual([x["reason"] for x in e], ["regime"])
+
+    def test_invalid_calendar_and_fractional_split(self):
+        with self.assertRaises(ValueError):
+            self.check([day(5, 101), day(4, 100)], [Rule("s", 1, 100)])
+        with self.assertRaisesRegex(ValueError, "fractional"):
+            self.check([day(4, 101, 101), day(5, 50, split=2)], [Rule("s", 1, 100)])
+
+    def test_replay_and_hand_calculated_costs(self):
+        from minerva_sim.__main__ import example
+        report = example()
+        self.assertEqual(report, example())
+        self.assertEqual([run["days"][-1]["equity"] for run in report["runs"]],
+                         [1960, 1922, 1884])
+        self.assertEqual([run["difference_cents"] for run in report["runs"]], [0, 0, 0])
+
+    def test_rejects_early_fill_and_wrong_return(self):
+        events, days = self.check([day(4, 100, 100)], [Rule("s", 1, 100)])
+        events[0]["signal_at"] = "2024-11-04T14:32:00+00:00"
+        with self.assertRaisesRegex(ValueError, "timing"):
+            reconcile(10000, events, days)
+        events[0]["signal_at"] = events[0]["at"]
+        days[0]["net_return"] = 0.1
+        with self.assertRaisesRegex(ValueError, "net_return"):
+            reconcile(10000, events, days)
+
+    def test_target_and_unused_cash(self):
+        events, days = self.check([day(4, 100, Bar(100, 110, 99, 99))],
+                                  [Rule("s", 1, 100, target=5)])
+        self.assertEqual(events[-1]["reason"], "target")
+        self.assertEqual(days[0]["cash"], 10005)
+        self.assertEqual(days[0]["positions"]["s"], 0)
