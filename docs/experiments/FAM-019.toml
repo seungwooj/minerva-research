@@ -1,0 +1,90 @@
+# M4-C design proposals only. No data access, approval or execution.
+family = "FAM-019"
+revision = 1
+status = "draft"
+owner = "Orchestrator"
+created = 2027-01-02
+baseline = "f242781"
+market = "US"
+feed_preference = "sip"
+benchmark = "SPY"
+cash_return_bps = 0
+initial_usd = 100000
+symbol_cap_pct = 10
+components = ["EXP-019-01", "EXP-019-02", "EXP-019-03"]
+
+# Proposed half-open dates. No sample has been obtained or sealed.
+[windows]
+explore = [2017-01-01, 2022-01-01]
+validation = [2022-01-01, 2024-01-01]
+holdout = [2025-01-01, 2027-01-01]
+
+[allocations]
+# Intraday, swing, long-term, cash. Percent of equity.
+fixed = [30, 30, 30, 10]
+up = [10, 20, 60, 10]
+range = [40, 40, 10, 10]
+down = [10, 10, 0, 80]
+
+[scenarios]
+# One-way total cost in bps and extra one-minute execution slots.
+base = [5, 0]
+cost = [10, 0]
+delay = [5, 1]
+joint = [10, 1]
+
+[inference]
+method = "centered_moving_block"
+adjustment = "Holm"
+alpha = 0.05
+replications = 10000
+seed = 19001
+power = 0.80
+min_daily_excess_bps = 1
+max_drawdown_pct = 20
+
+[pending]
+rights = "#12"
+universe_and_dataset = "#15"
+point_in_time_quality = "D2"
+sample_size_and_block_length = "V1"
+cost_and_risk_review = "V1"
+execution_parity = "B1/B2"
+independent_signoff = "V1"
+
+[[hypotheses]]
+id = "EXP-019-01"
+kind = "intraday"
+signal = "session_vwap_reversion"
+warmup_minutes = 30
+discount_bps = 50
+entries_per_day = 1
+exit = "close_at_or_above_vwap_or_last_minute_open"
+
+[[hypotheses]]
+id = "EXP-019-02"
+kind = "swing"
+signal = "wilder_rsi_cross_up"
+period = 14
+cross = 30
+exit_at = 50
+max_sessions = 5
+
+[[hypotheses]]
+id = "EXP-019-03"
+kind = "long"
+signal = "donchian_excluding_current"
+entry_period = 55
+exit_period = 20
+
+[[hypotheses]]
+id = "EXP-019-04"
+kind = "fixed"
+allocation = ["fixed"]
+
+[[hypotheses]]
+id = "EXP-019-05"
+kind = "regime"
+allocation = ["up", "range", "down"]
+trend_fast = 50
+trend_slow = 200
