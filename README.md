@@ -1,5 +1,7 @@
 # minerva-research
 
+**[M4-A 다종목 백테스트](docs/m4a.md)** — `.venv/bin/python -m minerva_sim.research`로 합성 2종목의 공동 원장을 재현한다. [M4-A~G 로드맵](docs/roadmap.md)
+
 **M3 합성 모의 체결 검증 통과** — `.venv/bin/python -m minerva_sim`으로 [비용별 원장과 대사 결과](docs/m3.md)를 재현한다. [D04](docs/m2.md)는 품질 시험 전용이다.
 
 미국과 한국 주식의 가격·거래량을 바탕으로 당일매매, 스윙, 중장기 전략을 동등하게 연구한다. 개별 전략과 시장 상황에 따라 여러 전략을 함께 운용하는 포트폴리오를 비교해 비용과 위험을 감안한 성과가 재현되는지 검증한다.
